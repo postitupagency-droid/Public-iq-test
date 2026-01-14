@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Public IQ-Style Test (50 Questions)</title>
+  <style>
+    :root{
+      --bg:#0b1020; --text:#e8ecff; --muted:#b9c0ff; --accent:#7aa7ff;
+      --good:#46d39a; --bad:#ff6b6b; --border: rgba(255,255,255,.10);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      background: radial-gradient(1200px 700px at 20% 0%, #15224a 0%, var(--bg) 60%);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .wrap{max-width: 980px; margin: 24px auto; padding: 0 16px 32px;}
+    .header{
+      display:flex; gap:16px; align-items:flex-start; justify-content:space-between; flex-wrap:wrap;
+      padding: 18px; border:1px solid var(--border);
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+      border-radius: 16px;
+    }
+    h1{font-size: 20px; margin:0 0 6px}
+    .sub{margin:0; color:var(--muted); font-size: 13px; max-width: 70ch;}
+    .pill{
+      display:inline-flex; gap:10px; align-items:center;
+      padding: 10px 12px; border-radius: 999px; border:1px solid var(--border);
+      background: rgba(0,0,0,.18);
+      font-variant-numeric: tabular-nums;
+      user-select:none;
+    }
+    .pill b{color: var(--accent)}
+    .controls{display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:flex-end;}
+    button{
+      border:1px solid var(--border);
+      background: rgba(122,167,255,.12);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 12px;
+      cursor:pointer;
+      transition: .15s transform ease, .15s background ease;
+      font-weight: 700;
+    }
+    button:hover{transform: translateY(-1px); background: rgba(122,167,255,.18)}
+    button:disabled{opacity:.5; cursor:not-allowed; transform:none}
+    .secondary{background: rgba(255,255,255,.06)}
+    .grid{display:grid; grid-template-columns: 1fr; gap: 14px; margin-top: 14px;}
+    .card{
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.04);
+      border-radius: 16px;
+      padding: 14px 14px 10px;
+    }
+    .qtop{display:flex; gap:10px; align-items:baseline; justify-content:space-between; flex-wrap:wrap; margin-bottom: 10px;}
+    .qnum{font-size: 12px; letter-spacing: .08em; color: var(--muted); text-transform: uppercase;}
+    .difficulty{
+      font-size: 12px; padding: 4px 8px; border-radius: 999px; border:1px solid var(--border);
+      background: rgba(0,0,0,.18); color: var(--muted);
+    }
+    .qtext{margin: 0 0 10px; font-size: 15px;}
+    .opts{display:grid; grid-template-columns: 1fr; gap: 8px; margin: 8px 0 6px;}
+    label.opt{
+      display:flex; gap: 10px; align-items:flex-start;
+      padding: 10px 10px; border-radius: 14px; border:1px solid var(--border);
+      background: rgba(0,0,0,.16); cursor:pointer;
+    }
+    input[type="radio"]{margin-top:3px; transform: scale(1.05)}
+    .footerbar{
+      display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between;
+      margin-top: 14px; padding: 14px; border-radius: 16px;
+      border:1px solid var(--border); background: rgba(255,255,255,.03);
+    }
+    .small{font-size: 12px; color: var(--muted); margin:0}
+    .results{
+      margin-top: 14px;
+      border:1px solid var(--border);
+      background: linear-gradient(180deg, rgba(70,211,154,.10), rgba(255,255,255,.03));
+      border-radius: 16px;
+      padding: 14px;
+      display:none;
+    }
+    .results h2{margin:0 0 8px; font-size: 18px}
+    .stats{
+      display:grid;
+      grid-template-columns: repeat(3, minmax(0,1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .stat{
+      padding: 12px; border-radius: 14px; border:1px solid var(--border);
+      background: rgba(0,0,0,.16);
+      font-variant-numeric: tabular-nums;
+    }
+    .stat .k{font-size: 12px; color: var(--muted)}
+    .stat .v{font-size: 18px; font-weight: 900; margin-top: 2px}
+    .review{margin-top: 12px; display:none;}
+    .review .row{
+      padding: 10px; border:1px solid var(--border); border-radius: 14px;
+      background: rgba(0,0,0,.14); margin-top: 8px;
+    }
+    .tag{
+      display:inline-block; font-size: 12px; padding: 3px 8px; border-radius: 999px;
+      border:1px solid var(--border); background: rgba(255,255,255,.05);
+      margin-right: 8px;
+    }
+    .ok{color: var(--good)}
+    .no{color: var(--bad)}
+    @media (max-width: 720px){
+      .stats{grid-template-columns: 1fr}
+      .controls{justify-content:flex-start}
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div>
+        <h1>Public IQ-Style Test (50 Questions)</h1>
+        <p class="sub">
+          Educational / non-clinical IQ-style quiz. Not a standardized IQ test. The timer counts up and is included in the final score.
+        </p>
+      </div>
+
+      <div class="controls">
+        <div class="pill" title="Time used (counts up)">
+          ⏱️ <span id="time">0:00</span>
+          <span style="opacity:.6">•</span>
+          <span><b id="answered">0</b>/50 answered</span>
+        </div>
+        <button id="startBtn">Start</button>
+        <button id="submitBtn" disabled>Submit</button>
+        <button id="resetBtn" class="secondary">Reset</button>
+      </div>
+    </div>
+
+    <div class="grid" id="quiz"></div>
+
+    <div class="footerbar">
+      <p class="small">
+        No countdown. Timer measures how long you take and affects the IQ-style result.
+      </p>
+      <div>
+        <button id="toggleReviewBtn" class="secondary" disabled>Show review</button>
+      </div>
+    </div>
+
+    <div class="results" id="results">
+      <h2>Results</h2>
+      <p class="small" id="resultNote"></p>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="k">Raw score</div>
+          <div class="v"><span id="rawScore">0</span> / 50</div>
+        </div>
+        <div class="stat">
+          <div class="k">Time used</div>
+          <div class="v" id="timeUsed">0:00</div>
+        </div>
+        <div class="stat">
+          <div class="k">IQ-style score (approx.)</div>
+          <div class="v" id="iqScore">100</div>
+        </div>
+      </div>
+
+      <div class="review" id="review"></div>
+    </div>
+  </div>
+
+  <script>
+    // 50 original English questions, increasing difficulty (educational / IQ-style)
+    const QUESTIONS = [
+      {d:1, q:"Which number completes the sequence? 2, 4, 6, 8, __", o:["9","10","11","12"], a:1},
+      {d:1, q:"Which is the odd one out?", o:["Square","Circle","Triangle","Cube"], a:3},
+      {d:1, q:"Find the missing number: 3 + 5 = 8, 8 + 4 = 12, 7 + 6 = __", o:["12","13","14","15"], a:2},
+      {d:1, q:"Choose the synonym of 'rapid'.", o:["slow","quick","late","heavy"], a:1},
+      {d:1, q:"If all Bloops are Razzies and all Razzies are Lazzies, then all Bloops are:", o:["Lazzies","Bloops","Not Lazzies","Unknown"], a:0},
+      {d:1, q:"Which letter comes next? A, C, E, G, __", o:["H","I","J","K"], a:1},
+      {d:1, q:"What is 15% of 200?", o:["15","20","30","40"], a:2},
+      {d:1, q:"Complete: 1, 1, 2, 3, 5, __", o:["6","7","8","9"], a:2},
+      {d:1, q:"Which pair has the same relationship as 'Bird : Nest'?", o:["Dog : Leash","Bee : Hive","Fish : Net","Cow : Milk"], a:1},
+      {d:1, q:"If you rearrange the letters 'LEPA', you get:", o:["PEAL","PALE","LEAP","All of the above"], a:3},
+
+      {d:2, q:"Which number completes the sequence? 5, 10, 20, 40, __", o:["60","70","80","90"], a:2},
+      {d:2, q:"Which word does NOT belong?", o:["Mercury","Venus","Mars","Pluto"], a:3},
+      {d:2, q:"Letter sequence: B, D, G, K, __", o:["P","Q","R","S"], a:0},
+      {d:2, q:"Which number completes the pattern? 12, 11, 9, 6, 2, __", o:["-1","-2","0","1"], a:0},
+      {d:2, q:"A is 3 steps ahead of B. B is 2 steps ahead of C. How many steps ahead of C is A?", o:["3","4","5","6"], a:2},
+      {d:2, q:"If 4 workers finish a job in 12 days, how many days for 6 workers (same rate)?", o:["6","8","10","18"], a:1},
+      {d:2, q:"Choose the next number: 1, 4, 9, 16, __", o:["20","24","25","36"], a:2},
+      {d:2, q:"Which is the best analogy? 'Book : Author' is like 'Painting : __'", o:["Museum","Canvas","Artist","Frame"], a:2},
+      {d:2, q:"If TODAY is coded as UPEBZ, then what is coded as UPEBZ?", o:["TODAY","TOMORROW","YESTERDAY","SUNDAY"], a:0},
+      {d:2, q:"A store reduces a price from $80 to $60. What is the percent decrease?", o:["20%","25%","30%","33.3%"], a:1},
+
+      {d:3, q:"Complete the sequence: 2, 6, 12, 20, 30, __", o:["40","41","42","44"], a:2},
+      {d:3, q:"Which number completes: 3, 8, 15, 24, 35, __", o:["46","48","50","52"], a:1},
+      {d:3, q:"If some A are B and all B are C, which must be true?", o:["Some A are C","All A are C","No A are C","Some C are not B"], a:0},
+      {d:3, q:"Find the missing term: 7, 14, 28, 56, __", o:["84","98","112","126"], a:2},
+      {d:3, q:"Complete the pattern: AB, AABB, AAABBB, ____", o:["AAAABBBB","AABBB","AAAAABBBBB","AAABBBCC"], a:0},
+      {d:3, q:"A clock shows 3:15. What is the angle between the hour and minute hands (approx.)?", o:["0°","7.5°","22.5°","30°"], a:1},
+      {d:3, q:"Which number is missing? 16, 8, 4, 2, __, 0.5", o:["1","1.5","0.25","0.75"], a:0},
+      {d:3, q:"If you flip a fair coin 3 times, probability of exactly 2 heads is:", o:["1/8","3/8","1/2","5/8"], a:1},
+      {d:3, q:"Choose the best completion: 'If it rains, the ground gets wet.' The ground is not wet. Therefore:", o:["It rained","It did not rain","It must be snowing","Cannot conclude"], a:1},
+      {d:3, q:"What comes next? J, F, M, A, M, J, __", o:["J","A","S","O"], a:0},
+
+      {d:4, q:"A code replaces each letter by the next letter (A→B, B→C, ...). What is the coded form of 'MIND'?", o:["NJOF","NJOE","NIOE","MJNC"], a:0},
+      {d:4, q:"Find x: 3x + 7 = 2x + 19", o:["7","10","12","19"], a:1},
+      {d:4, q:"In a class, 60% are girls. If there are 12 boys, how many students total?", o:["18","20","24","30"], a:2},
+      {d:4, q:"Which number completes: 1, 2, 6, 24, 120, __", o:["240","360","600","720"], a:3},
+      {d:4, q:"If 2^a * 2^b = 2^12 and a = 5, then b =", o:["5","6","7","12"], a:2},
+      {d:4, q:"A, D, H, M, __ (letters)", o:["Q","R","S","T"], a:2},
+      {d:4, q:"A number is increased by 20% and then decreased by 20%. Compared to the original, it is:", o:["Same","4% less","4% more","20% less"], a:1},
+      {d:4, q:"If 5 machines make 5 parts in 5 minutes, how many minutes for 10 machines to make 10 parts?", o:["2.5","5","10","20"], a:1},
+      {d:4, q:"How many different 3-letter strings can be made from ABCD without repeating letters?", o:["12","24","48","64"], a:1},
+      {d:4, q:"A rectangle has perimeter 50 and length 15. What is its width?", o:["5","10","12.5","20"], a:1},
+
+      {d:5, q:"Logic: Exactly one of these statements is true.\n(1) The answer is A.\n(2) The answer is B.\n(3) The answer is C.\n(4) The answer is D.\nWhich option is correct?", o:["A","B","C","D"], a:3},
+      {d:5, q:"Find the next number: 11, 22, 44, 47, 94, 97, __", o:["194","188","198","199"], a:0},
+      {d:5, q:"A bag has 4 red, 5 blue, and 6 green balls. Without looking, minimum draws to guarantee at least 2 balls of the same color?", o:["3","4","5","6"], a:1},
+      {d:5, q:"If f(x)=2x^2−3x+1, what is f(3)?", o:["10","12","14","16"], a:0},
+      {d:5, q:"Three friends A, B, C always tell the truth or always lie. A says: 'B lies.' B says: 'C lies.' C says: 'A and B are both liars.' Who is telling the truth?", o:["Only A","Only B","Only C","None"], a:1}
+    ];
+
+    const quizEl = document.getElementById("quiz");
+    const timeEl = document.getElementById("time");
+    const answeredEl = document.getElementById("answered");
+    const startBtn = document.getElementById("startBtn");
+    const submitBtn = document.getElementById("submitBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const resultsEl = document.getElementById("results");
+    const rawScoreEl = document.getElementById("rawScore");
+    const timeUsedEl = document.getElementById("timeUsed");
+    const iqScoreEl = document.getElementById("iqScore");
+    const resultNoteEl = document.getElementById("resultNote");
+    const reviewEl = document.getElementById("review");
+    const toggleReviewBtn = document.getElementById("toggleReviewBtn");
+
+    let started = false;
+    let finished = false;
+    let timerId = null;
+    let elapsed = 0; // seconds
+    let startedAt = null;
+    let answers = new Array(QUESTIONS.length).fill(null);
+
+    function pad2(n){ return String(n).padStart(2,"0"); }
+    function fmtTime(sec){
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${m}:${pad2(s)}`;
+    }
+    function diffTag(d){
+      if (d===1) return "Easy";
+      if (d===2) return "Medium";
+      if (d===3) return "Hard";
+      if (d===4) return "Very hard";
+      return "Extreme";
+    }
+    function escapeHtml(s){
+      return String(s)
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;")
+        .replaceAll("'","&#039;");
+    }
+
+    function render(){
+      quizEl.innerHTML = "";
+      QUESTIONS.forEach((it, idx)=>{
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="qtop">
+            <div class="qnum">Question ${idx+1} / 50</div>
+            <div class="difficulty">${diffTag(it.d)}</div>
+          </div>
+          <p class="qtext">${escapeHtml(it.q).replaceAll("\n","<br>")}</p>
+          <div class="opts" role="radiogroup" aria-label="Question ${idx+1}">
+            ${it.o.map((opt, j)=>`
+              <label class="opt">
+                <input type="radio" name="q${idx}" value="${j}"
+                  ${answers[idx]===j ? "checked" : ""} ${!started || finished ? "disabled" : ""}>
+                <span>${escapeHtml(opt)}</span>
+              </label>
+            `).join("")}
+          </div>
+        `;
+        quizEl.appendChild(card);
+      });
+
+      quizEl.querySelectorAll("input[type=radio]").forEach(inp=>{
+        inp.addEventListener("change", (e)=>{
+          const i = parseInt(e.target.name.slice(1),10);
+          answers[i] = parseInt(e.target.value,10);
+          updateAnswered();
+        });
+      });
+
+      updateAnswered();
+    }
+
+    function updateAnswered(){
+      const c = answers.filter(v=>v!==null).length;
+      answeredEl.textContent = String(c);
+      submitBtn.disabled = !started || finished || c===0;
+    }
+
+    function tickUp(){
+      elapsed++;
+      timeEl.textContent = fmtTime(elapsed);
+    }
+
+    function start(){
+      if (started) return;
+      started = true;
+      finished = false;
+
+      elapsed = 0;
+      startedAt = Date.now();
+      timeEl.textContent = fmtTime(elapsed);
+
+      startBtn.disabled = true;
+      submitBtn.disabled = false;
+      toggleReviewBtn.disabled = true;
+      resultsEl.style.display = "none";
+      reviewEl.style.display = "none";
+
+      render();
+      timerId = setInterval(tickUp, 1000);
+    }
+
+    function resetAll(){
+      if (timerId) clearInterval(timerId);
+      timerId = null;
+      started = false;
+      finished = false;
+      elapsed = 0;
+      startedAt = null;
+      answers = new Array(QUESTIONS.length).fill(null);
+
+      timeEl.textContent = "0:00";
+      answeredEl.textContent = "0";
+      startBtn.disabled = false;
+      submitBtn.disabled = true;
+      toggleReviewBtn.disabled = true;
+      resultsEl.style.display = "none";
+      reviewEl.style.display = "none";
+
+      render();
+    }
+
+    function scoreRaw(){
+      let correct = 0;
+      for (let i=0;i<QUESTIONS.length;i++){
+        if (answers[i] === QUESTIONS[i].a) correct++;
+      }
+      return correct;
+    }
+
+    function clamp(x, lo, hi){ return Math.max(lo, Math.min(hi, x)); }
+
+    function iqFromRawAndTime(raw, secondsUsed){
+      // IQ-style estimate (not standardized):
+      // Base from raw: 70..130
+      const base = 70 + (raw/50)*60;
+
+      // Time adjustment (faster = bonus, slower = penalty), capped ±5.
+      // Reference: 25 min => 0; 10 min => +5; 40 min => -5 (linear).
+      const ref = 25*60;
+      const span = 15*60; // 15 minutes to move 5 points
+      const timeAdj = clamp(((ref - secondsUsed) / span) * 5, -5, 5);
+
+      return Math.round(base + timeAdj);
+    }
+
+    function finish(){
+      if (!started || finished) return;
+      finished = true;
+      if (timerId) clearInterval(timerId);
+      timerId = null;
+
+      const raw = scoreRaw();
+      const secondsUsed = Math.max(0, Math.round((Date.now() - startedAt)/1000));
+      const iq = iqFromRawAndTime(raw, secondsUsed);
+
+      rawScoreEl.textContent = String(raw);
+      timeUsedEl.textContent = fmtTime(secondsUsed);
+      iqScoreEl.textContent = String(iq);
+
+      resultNoteEl.textContent =
+        "Submitted. Result is computed instantly in your browser. Educational / non-clinical IQ-style estimate.";
+
+      startBtn.disabled = true;
+      submitBtn.disabled = true;
+      toggleReviewBtn.disabled = false;
+
+      render(); // disables inputs
+      resultsEl.style.display = "block";
+      buildReview();
+    }
+
+    function buildReview(){
+      reviewEl.innerHTML = "<h3 style='margin:0 0 8px'>Answer review</h3><p class='small'>Your choice vs correct option.</p>";
+      QUESTIONS.forEach((it, i)=>{
+        const your = answers[i];
+        const correct = it.a;
+        const ok = (your === correct);
+        const row = document.createElement("div");
+        row.className = "row";
+        row.innerHTML = `
+          <div style="display:flex; gap:10px; justify-content:space-between; flex-wrap:wrap; align-items:center;">
+            <div>
+              <span class="tag">Q${i+1}</span>
+              <span class="tag">${diffTag(it.d)}</span>
+              <span class="${ok ? "ok":"no"}" style="font-weight:900">${ok ? "Correct" : "Incorrect"}</span>
+            </div>
+          </div>
+          <div style="margin-top:8px;"><b>Question:</b> ${escapeHtml(it.q).replaceAll("\n","<br>")}</div>
+          <div style="margin-top:6px;"><b>Your answer:</b> ${your===null ? "<i>None</i>" : escapeHtml(it.o[your])}</div>
+          <div style="margin-top:4px;"><b>Correct answer:</b> ${escapeHtml(it.o[correct])}</div>
+        `;
+        reviewEl.appendChild(row);
+      });
+    }
+
+    // Buttons
+    startBtn.addEventListener("click", start);
+    submitBtn.addEventListener("click", finish);
+    resetBtn.addEventListener("click", resetAll);
+
+    toggleReviewBtn.addEventListener("click", ()=>{
+      const show = reviewEl.style.display !== "block";
+      reviewEl.style.display = show ? "block" : "none";
+      toggleReviewBtn.textContent = show ? "Hide review" : "Show review";
+      if (show) resultsEl.scrollIntoView({behavior:"smooth", block:"start"});
+    });
+
+    // initial
+    render();
+  </script>
+</body>
+</html>
